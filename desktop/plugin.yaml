@@ -1,0 +1,6 @@
+name: token-speed
+description: Live token generation speed in the Hermes Desktop status bar.
+version: 0.2.0
+kind: desktop
+requires_hermes: ">=0.23.0"
+capabilities: []

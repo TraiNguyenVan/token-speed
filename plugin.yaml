@@ -1,0 +1,9 @@
+name: token-speed
+version: 0.2.0
+description: "Decode speed (tokens/s) in the runtime footer, outside the stored reply."
+author: trai
+license: MIT
+manifest_version: 2
+api_version: 1
+provides_hooks:
+  - post_api_request
