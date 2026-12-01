@@ -5,7 +5,16 @@
  */
 import { atom, Codicon, cn, host, useValue } from '@hermes/plugin-sdk'
 import { jsx, jsxs } from 'react/jsx-runtime'
-import { rateAt as calculateRate } from './rate.js'
+
+function calculateRate(samples, now, windowMs, minSpanMs, charsPerToken, maxTps = 5000) {
+  const cutoff = now - windowMs
+  const active = samples.filter(sample => sample.at >= cutoff)
+  const chars = active.reduce((sum, sample) => sum + sample.chars, 0)
+  if (!chars || !active.length || !(charsPerToken > 0)) return 0
+  const span = Math.max(minSpanMs, now - Math.max(cutoff, active[0].at))
+  const rate = chars * 1000 / span / charsPerToken
+  return Number.isFinite(rate) ? Math.min(maxTps, Math.max(0, rate)) : 0
+}
 
 const ID = 'token-speed'
 const WINDOW_MS = 2000
@@ -79,7 +88,10 @@ export default {
   id: ID,
   name: 'Token Speed',
   register(ctx) {
-    const watch = (type, fn) => ctx.onEvent(type, fn)
+    const watch = (type, fn) => {
+      const dispose = ctx.onEvent(type, fn)
+      if (typeof dispose === 'function') ctx.onDispose(dispose)
+    }
     ctx.onDispose(() => {
       resetTurn()
       activeSession = null
@@ -132,8 +144,5 @@ export default {
     }, TICK_MS)
 
     ctx.register({ id: 'chip', area: 'statusBar.right', order: 118, render: () => jsx(Chip, {}) })
-
-    // ctx owns event and timer disposers and runs them when the plugin unloads.
-
   }
 }

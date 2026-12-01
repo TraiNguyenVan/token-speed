@@ -9,9 +9,9 @@ A unified Hermes plugin: Telegram decode speed in its runtime footer, and an est
 
 ## Install
 
-Install the repository from the Hermes plugin UI/CLI and select the relevant targets. The Desktop half must be installed/enabled on the machine running Hermes Desktop; a copy on a remote gateway host is not visible to a local Desktop client.
+Install the repository in Hermes Desktop with **Capabilities → Plugins → Install from Git**, using `https://github.com/TraiNguyenVan/token-speed` and selecting the **Desktop** target. Enable its Desktop switch, then run **Reload desktop plugins** from the command palette. A copy on the remote gateway host is not visible to a Desktop client on another machine.
 
-For a local Desktop plugin installation, the desktop entrypoint is `desktop/plugin.js` and requires Hermes Desktop's plugin SDK.
+The Desktop entrypoint is `desktop/plugin.js`. It uses only Hermes Desktop's plugin SDK and React runtime imports; keep it self-contained because the renderer does not resolve relative imports.
 
 ## Development tests
 
